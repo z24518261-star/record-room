@@ -115,6 +115,8 @@ function frame() {
   requestAnimationFrame(frame); const t = sec(), dt = Math.min(.25, Math.max(.001, t - pt)); pt = t; if (!S.prog || !stage) return;
   const pos = S.pos(t) + set.off / 1000 * S.rate(), src = S.bands(t); play(S.prog, pos, S.section, lamps);
   let e = 0; for (let i = 0; i < BANDS; i++) { const v = src ? src[i] || 0 : .35 + .5 * lamps.level[i]; bands[i] += (v - bands[i]) * Math.min(1, dt * (v > bands[i] ? 30 : 7)); e += bands[i] / BANDS; } energy = e;
+  // 全螢幕看時沒打到的燈也留一點底光，畫面才不會空一大塊
+  for (let i = 0; i < LAMPS; i++) { const k = .5 + .5 * Math.sin(i * .55 + pos * .3927); for (let c = 0; c < 3; c++) lamps.rgb[i * 3 + c] += .2 * (1 - lamps.level[i]) * (S.prog.color[0][c] * (1 - k) + S.prog.color[1][c] * k); }
   let mean = 0; for (const v of lamps.level) mean += v / LAMPS; const g = (set.safe ? calmer.gain(mean, t, dt) : 1) * set.bright / 100 * (src ? .6 + .6 * e : 1);
   stage.draw({ rgb: lamps.rgb, bands, t, pos: Math.max(0, pos + 480), energy, gain: g, scene: set.scene || S.prog.scene, dt });
   globalThis.__light = { S, lamps, stage, pos, g, energy };
@@ -144,10 +146,11 @@ if (!TV) {
   $('#again').onclick = () => { S.seed++; write(S.prof, S.title); }; $('#write').onclick = () => edit(true); $('#cancel').onclick = () => edit(false);
   $('#edit').onsubmit = (e) => { e.preventDefault(); try { load($('#src').value); edit(false); } catch (x) { $('#err').textContent = x.message; } };
   $('#save').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([S.text + '\n'], { type: 'text/plain' })); a.download = `${S.title || '燈譜'}.light.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
-  $('#tap').onclick = tap; $('#tvwin').onclick = tvWindow; $('#full').onclick = () => { sheet(); full(); };
+  $('#tap').onclick = tap; $('#tvwin').onclick = tvWindow; $('#full').onclick = $('#b-full').onclick = () => { sheet(); full(); }; $('#stage').ondblclick = full; $('main').ondblclick = (e) => { if (e.target === e.currentTarget) full(); };
+  document.addEventListener('fullscreenchange', () => { const f = !!document.fullscreenElement; $('#b-full').textContent = f ? '離開全螢幕' : '全螢幕'; $('#b-full').setAttribute('aria-pressed', f); }); if (!document.documentElement.requestFullscreen) $('#b-full').hidden = $('#full').hidden = true;
   addEventListener('keydown', (e) => { if (/TEXTAREA|INPUT/.test(e.target.tagName) || e.repeat || e.ctrlKey || e.metaKey) return; if (e.key === 't') tap(); if (e.key === 'f') full(); if (e.key === 'Escape') sheet(); });
   let last = 0; const on = () => { last = Date.now(); document.body.classList.remove('idle'); }; for (const k of ['pointermove', 'pointerdown', 'keydown', 'focusin']) addEventListener(k, on); on();
-  setInterval(() => { if (S.mode !== 'idle' && Date.now() - last > 6000 && $('#look').hidden && $('#tv').hidden && $('#edit').hidden) document.body.classList.add('idle'); }, 500);
+  setInterval(() => { if ((S.mode !== 'idle' || document.fullscreenElement) && Date.now() - last > 6000 && $('#look').hidden && $('#tv').hidden && $('#edit').hidden) document.body.classList.add('idle'); }, 500);
   addEventListener('dragover', (e) => { e.preventDefault(); document.body.classList.add('drag'); }); addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('drag'); });
   addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.remove('drag'); const f = e.dataTransfer.files[0]; if (f) song(f, f.name.replace(/\.[^.]+$/, '')); });
 }
