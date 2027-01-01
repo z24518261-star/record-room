@@ -20,10 +20,11 @@ for(int i=0;i<14;i++){float k=(float(i)+.5)/14.,a=w+float(i)*2.3999632;vec3 q=P(
 gl_FragColor=vec4(vec3(clamp(1.-o*.34*(1.-smoothstep(12.,17.,-p.z)),.12,1.)),1.);}`);
     this.blM = mat(U({ m: null, d: this.rt.depthTexture, dir: new THREE.Vector2(), nf: new THREE.Vector2(cam.near, cam.far) }), `varying vec2 v;uniform sampler2D m,d;uniform vec2 dir,nf;float z(vec2 u){float q=texture2D(d,u).r*2.-1.;return 2.*nf.x*nf.y/(nf.y+nf.x-q*(nf.y-nf.x));}
 void main(){float c=z(v),s=0.,w=0.;for(int i=-3;i<=3;i++){vec2 u=v+dir*float(i);float k=exp(-float(i*i)*.16)*max(0.,1.-abs(z(u)-c)/(.04*c));s+=texture2D(m,u).r*k;w+=k;}gl_FragColor=vec4(vec3(s/max(w,.001)),1.);}`);
-    this.mixM = mat(U({ c: this.rt.texture, m: this.a.texture, on: 1 }), `varying vec2 v;uniform sampler2D c,m;uniform float on;void main(){vec3 k=texture2D(c,v).rgb;float a=mix(1.,texture2D(m,v).r,on);float l=dot(k,vec3(.3,.5,.2));a=mix(a,1.,smoothstep(.9,2.2,l));gl_FragColor=vec4(k*mix(vec3(a),vec3(1.),vec3(.10,.04,0.)*(1.-a)),1.);}`);
+    this.mixM = mat(U({ c: this.rt.texture, m: this.a.texture, on: 1, str: 1 }), `varying vec2 v;uniform sampler2D c,m;uniform float on,str;void main(){vec3 k=texture2D(c,v).rgb;float a=mix(1.,texture2D(m,v).r,on*str);float l=dot(k,vec3(.3,.5,.2));a=mix(a,1.,smoothstep(.9,2.2,l));gl_FragColor=vec4(k*mix(vec3(a),vec3(1.),vec3(.10,.04,0.)*(1.-a)),1.);}`);
     this.q = new FullScreenQuad(this.aoM);
   }
   setSize(w, h) { this.rt.setSize(w, h); const a = Math.max(2, w >> 1), b = Math.max(2, h >> 1); this.a.setSize(a, b); this.b.setSize(a, b); this.px = [1 / a, 1 / b]; }
+  soft(k) { this.mixM.uniforms.str.value = k; }
   pass(r, m, to) { this.q.material = m; r.setRenderTarget(to); this.q.render(r); }
   render(r, write) {
     r.setRenderTarget(this.rt); r.clear(); r.render(this.scene, this.cam);
