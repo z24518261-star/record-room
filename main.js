@@ -16,10 +16,12 @@ let toastT; const toast = (m) => { $('#toast').textContent = m; $('#toast').hidd
 const fail = (e) => { console.error(e); toast(e instanceof TypeError ? '連不上網路，請檢查後再試。' : e.message || '出了點問題，請再試一次。'); if (e.relogin) { useDemo(); setup(); } };
 const run = (f) => Promise.resolve().then(f).catch(fail);
 
-const room = createRoom($('#room'), {
+const hooks = {
   hover(r, x, y) { const t = $('#tip'); t.hidden = !r; if (r) { t.replaceChildren(r.title, el('span', { textContent: r.by })); t.style.left = Math.min(innerWidth - 130, Math.max(130, x)) + 'px'; t.style.top = Math.max(100, y) + 'px'; } },
-  record: (r) => showRecord(r), deck: () => $('#play').click(), empty: () => closePanel(),
-});
+  record: (r) => showRecord(r), deck: () => $('#play').click(), empty: () => { scenery(false); closePanel(); },
+};
+let room; // 沒有 3D 的裝置照樣能聽歌，只是沒有房間
+try { room = createRoom($('#room'), hooks); } catch (e) { console.error(e); room = new Proxy({}, { get: () => () => null }); setTimeout(() => { toast('這個瀏覽器開不了 3D，改用清單聽歌。'); showSearch(); }, 500); }
 
 // ── 音樂來源 ──
 function emit(type, data) {
@@ -75,29 +77,45 @@ function showSearch() {
   }, 350); };
   openPanel(el('div', { className: 'ph solo' }, el('h2', { textContent: '搜尋' }), q), list); q.focus();
 }
-function layout() { document.documentElement.style.setProperty('--side', ($('#panel').hidden || innerWidth <= 700 ? 0 : $('#panel').offsetWidth) + 'px'); const f = $('footer').offsetHeight; document.documentElement.style.setProperty('--foot', f + 'px'); room.setInset($('#panel').hidden || innerWidth <= 700 ? 0 : $('#panel').offsetWidth, f); $('#pager').style.marginRight = $('#panel').hidden || innerWidth <= 700 ? '' : $('#panel').offsetWidth + 'px'; }
+function layout() { const side = $('#panel').hidden || innerWidth <= 700 ? 0 : $('#panel').offsetWidth, f = $('footer').offsetHeight, e = document.documentElement.style; e.setProperty('--side', side + 'px'); e.setProperty('--foot', f + 'px'); room.setInset(side, innerWidth <= 700 ? f + 60 : 56); }
 
 // ── 播放列 ──
 const posNow = () => !state ? 0 : Math.min(state.duration, state.position + (state.paused ? 0 : performance.now() - stateAt));
 function paintNow() {
-  const t = state?.track, playing = !!t && !state.paused; $('#np-title').textContent = t?.title || '還沒放唱片'; $('#np-by').textContent = t?.by || '從架上選一張';
+  const t = state?.track, playing = !!t && !state.paused; $('#np-title').textContent = t?.title || ''; $('#np-by').textContent = t?.by || ''; $('#pick').hidden = !!t; $('footer').classList.toggle('empty', !t);
   const a = $('#np-title'); t?.link ? a.setAttribute('href', t.link) : a.removeAttribute('href'); $('#np-art').hidden = !t; if (t && $('#np-art').src !== t.art) $('#np-art').src = t.art;
   $('#play-d').setAttribute('d', playing ? 'M7 5h3.600v14H7zM13.400 5H17v14h-3.600z' : 'M8 5l11 7-11 7z'); $('#play').setAttribute('aria-label', playing ? '暫停' : '播放');
-  for (const k of ['#prev', '#next', '#seek']) $(k).disabled = !t; $('#t1').textContent = mmss(state?.duration); room.setPlaying(playing); document.title = playing ? `${t.title}・${t.by}` : '雨夜唱片房'; tick();
+  for (const k of ['#prev', '#next', '#seek']) $(k).disabled = !t; $('#t1').textContent = mmss(state?.duration); room.setPlaying(playing); layout(); document.title = playing ? `${t.title}・${t.by}` : '雨夜唱片房'; tick();
 }
 function tick() { const p = posNow(), f = state?.duration ? p / state.duration : 0; room.setProgress(f); if (dragging) return; $('#seek').value = f * 1000; $('#seek').style.setProperty('--p', f * 100 + '%'); $('#t0').textContent = mmss(p); }
 setInterval(tick, 250);
 $('#play').onclick = () => run(() => state?.track ? src.toggle() : open?.uri || open?.tracks ? src.playRecord(open, open.tracks?.[0]?.index ?? 0) : shelf[0] ? src.playRecord(shelf[0], 0) : toast('先從架上或搜尋選一張唱片。'));
+$('#pick').onclick = () => run(async () => { if (!shelf.length) return showSearch(); const r = shelf[Math.floor(Math.random() * shelf.length)]; look('deck'); await src.playRecord(r, r.tracks?.[0]?.index ?? 0); });
+// 聽歌時手離開滑鼠，介面就退場
+let idleT; const wake = () => { document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => { if (state?.track && !state.paused && $('#panel').hidden && $('#scenery').hidden && !$('#setup').open && !document.activeElement?.matches(':focus-visible')) document.body.classList.add('idle'); else wake(); }, 6000); };
+// 手機上介面收起時，第一下只叫它回來，不會誤點到唱片
+let eat = 0; addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' && document.body.classList.contains('idle')) { eat = Date.now(); e.stopPropagation(); wake(); } }, true);
+for (const k of ['pointerup', 'click']) addEventListener(k, (e) => { if (Date.now() - eat < 700) { e.stopPropagation(); e.preventDefault(); if (k === 'click') eat = 0; } }, true);
+for (const k of ['pointermove', 'pointerdown', 'keydown', 'focusin']) addEventListener(k, wake, { passive: true }); wake();
 $('#prev').onclick = () => run(() => src.prev()); $('#next').onclick = () => run(() => src.next());
 $('#seek').oninput = (e) => { dragging = true; e.target.style.setProperty('--p', e.target.value / 10 + '%'); $('#t0').textContent = mmss(state.duration * e.target.value / 1000); };
 $('#seek').onchange = (e) => { dragging = false; const ms = state.duration * e.target.value / 1000; state.position = ms; stateAt = performance.now(); run(() => src.seek(ms)); };
 const setVol = () => { const v = +$('#vol').value; $('#vol').style.setProperty('--p', v + '%'); try { localStorage.setItem('rr.vol', v); } catch { /* 瀏覽器不給存就算了 */ } return src?.volume(v / 100); };
 $('#vol').oninput = () => run(setVol);
-document.querySelectorAll('[data-view]').forEach((b) => { b.onclick = () => { document.querySelectorAll('[data-view]').forEach((x) => x.setAttribute('aria-pressed', x === b)); if (innerWidth <= 700) closePanel(); room.setView(b.dataset.view); }; });
+const pressed = (attr, v) => document.querySelectorAll(`[data-${attr}]`).forEach((x) => x.setAttribute('aria-pressed', x.dataset[attr] === v));
+const look = (v) => { document.body.dataset.at = v; $('[data-view=tour]').textContent = v === 'tour' ? '停止巡遊' : '巡遊'; pressed('view', v); if (v === 'tour') return room.setTour(true); room.setTour(false); room.setView(v); };
+document.querySelectorAll('[data-view]').forEach((b) => { b.onclick = () => { if (innerWidth <= 700 || b.dataset.view === 'tour') closePanel(); look(b.dataset.view === 'tour' && document.body.dataset.at === 'tour' ? 'room' : b.dataset.view); }; });
+// 景色：記住上次選的天氣和時間
+const keep = { get(k, d) { try { return localStorage.getItem(k) || d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* 不給存就算了 */ } } };
+const setWx = (v) => { pressed('wx', v); room.setWeather(v); keep.set('rr.wx', v); };
+const setTime = (v) => { pressed('time', v); room.setTime(v === 'now' || v === 'lapse' ? v : +v); keep.set('rr.time', v); };
+document.querySelectorAll('[data-wx]').forEach((b) => { b.onclick = () => setWx(b.dataset.wx); }); document.querySelectorAll('[data-time]').forEach((b) => { b.onclick = () => setTime(b.dataset.time); });
+const scenery = (show) => { $('#scenery').hidden = !show; $('#scene').setAttribute('aria-expanded', show); }; $('#scene').onclick = () => scenery($('#scenery').hidden);
+setWx(keep.get('rr.wx', 'rain')); setTime(keep.get('rr.time', 'now'));
 document.querySelectorAll('[data-kind]').forEach((b) => { b.onclick = () => run(() => loadShelf(b.dataset.kind)); });
 $('#pg-prev').onclick = () => { page--; paintShelf(); }; $('#pg-next').onclick = () => { page++; paintShelf(); };
 $('#find').onclick = showSearch; $('#account').onclick = () => setup();
-addEventListener('keydown', (e) => { if ($('#setup').open || e.target.matches('input')) { if (e.key === 'Escape' && open === 'search') closePanel(); return; } if (e.key === 'Escape') closePanel(); if (e.key === ' ' && !e.target.closest('button,a')) { e.preventDefault(); $('#play').click(); } });
+addEventListener('keydown', (e) => { if ($('#setup').open || e.target.matches('input')) { if (e.key === 'Escape' && open === 'search') closePanel(); return; } if (e.key === 'Escape') { scenery(false); closePanel(); } if (e.key === ' ' && !e.target.closest('button,a')) { e.preventDefault(); $('#play').click(); } });
 addEventListener('resize', layout);
 
 // ── 連接 Spotify ──
@@ -106,7 +124,7 @@ function setup(msg = '') {
   if (PREVIEW) d.append(h('這是預覽版'), el('p', { textContent: '架上是示範唱片，播放時沒有聲音。正式版放到自己的網址後，才能連接 Spotify 聽整首歌。' }), el('div', { className: 'row' }, el('button', { className: 'main', textContent: '繼續看', onclick: close })));
   else if (src?.live) d.append(h('已連接 Spotify'), el('p', { textContent: '中斷連接後，這台裝置上的登入資料會刪掉。' }), el('div', { className: 'row' }, el('button', { className: 'main', textContent: '回唱片房', onclick: close }), el('button', { textContent: '中斷連接', onclick: () => { signOut(); location.reload(); } })));
   else {
-    const id = el('input', { value: getClientId(), placeholder: '貼上 Client ID', autocomplete: 'off', spellcheck: false }), err = el('p', { className: 'err', textContent: msg }); err.setAttribute('role', 'alert'); id.setAttribute('aria-label', 'Client ID');
+    const id = el('input', { value: getClientId() || (location.hostname === 'z24518261-star.github.io' ? 'f54ad536789149ad8e0ed2ec314cda0d' : ''), placeholder: '貼上 Client ID', autocomplete: 'off', spellcheck: false }), err = el('p', { className: 'err', textContent: msg }); err.setAttribute('role', 'alert'); id.setAttribute('aria-label', 'Client ID');
     const ok = window.isSecureContext && location.protocol !== 'file:' && location.hostname !== 'localhost'; if (!ok) err.textContent = '這個網址不能登入 Spotify。請用 https 網址，或 http://127.0.0.1 開啟。';
     const link = el('a', { href: 'https://developer.spotify.com/dashboard', target: '_blank', rel: 'noopener', textContent: 'Spotify 開發者後台' });
     d.append(h('連接你的 Spotify'), el('p', { textContent: '需要 Spotify Premium。只要設定一次。' }), el('ol', {}, el('li', {}, '到 ', link, ' 登入，按 Create app，勾選 Web API 和 Web Playback SDK。'), el('li', {}, '在 Redirect URIs 貼上這個網址並儲存：', el('code', { textContent: redirectUri() })), el('li', {}, '複製 App 的 Client ID，貼到這裡：', id)), err,
@@ -115,7 +133,7 @@ function setup(msg = '') {
 }
 
 // ── 開始 ──
-try { $('#vol').value = localStorage.getItem('rr.vol') ?? 70; } catch { /* 用預設音量 */ } layout(); paintNow(); if (innerWidth <= 700) $('[data-view=deck]').click();
+try { $('#vol').value = localStorage.getItem('rr.vol') ?? 70; } catch { /* 用預設音量 */ } layout(); paintNow(); look(innerWidth <= 700 ? 'fire' : 'room');
 window.__room = room;
 run(async () => {
   let msg = ''; try { await finishSignIn(); } catch (e) { msg = e.message; }

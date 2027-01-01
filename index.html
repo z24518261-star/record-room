@@ -14,14 +14,20 @@
   <div class="tabs" role="group" aria-label="架上放什麼">
     <button data-kind="album" aria-pressed="true">專輯</button><button data-kind="playlist" aria-pressed="false">歌單</button><button data-kind="liked" aria-pressed="false">喜歡的歌</button>
   </div>
-  <div class="right"><button id="find">搜尋</button><button id="account">連接 Spotify</button></div>
+  <div class="right"><button id="scene" aria-expanded="false" aria-controls="scenery">景色</button><button id="find">搜尋</button><button id="account">連接 Spotify</button></div>
 </header>
+<section id="scenery" hidden aria-label="景色">
+  <div role="group" aria-label="天氣"><span>天氣</span><button data-wx="rain">下雨</button><button data-wx="snow">下雪</button><button data-wx="clear">晴朗</button></div>
+  <div role="group" aria-label="時間"><span>時間</span><button data-time="now">現在</button><button data-time="6.4">清晨</button><button data-time="11">白天</button><button data-time="17.9">黃昏</button><button data-time="22">夜晚</button></div>
+  <div><span></span><button data-time="lapse">縮時，三分鐘過一天</button></div>
+</section>
 <div id="tip" hidden></div>
 <nav id="pager" aria-label="換一批唱片" hidden><button id="pg-prev">上一批</button><span id="pg-txt"></span><button id="pg-next">下一批</button></nav>
 <div id="shelfmsg" role="status" hidden></div>
 <aside id="panel" hidden aria-label="唱片內容"></aside>
+<div class="views" role="group" aria-label="鏡頭"><button data-view="room" aria-pressed="true">全景</button><button data-view="fire" aria-pressed="false">火爐</button><button data-view="deck" aria-pressed="false">唱機</button><button data-view="shelf" aria-pressed="false">唱片架</button><button data-view="tour" aria-pressed="false">巡遊</button></div>
 <footer>
-  <div class="now"><img id="np-art" alt="" hidden><div><a id="np-title" target="_blank" rel="noopener">還沒放唱片</a><span id="np-by">從架上選一張</span></div></div>
+  <div class="now"><img id="np-art" alt="" hidden><div><a id="np-title" target="_blank" rel="noopener">還沒放唱片</a><span id="np-by"></span></div><button id="pick" hidden>幫我挑一張</button></div>
   <div class="mid">
     <div class="keys">
       <button id="prev" aria-label="上一首"><svg viewBox="0 0 24 24"><path d="M6 5h2.4v14H6zM19 5v14L9.6 12z"/></svg></button>
@@ -32,7 +38,6 @@
   </div>
   <div class="end">
     <label class="vol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.6L12 5.5v13l-4.400-4H4zM15 9a4.200 4.200 0 010 6l1.300 1.300a6 6 0 000-8.600z"/></svg><input id="vol" type="range" min="0" max="100" value="70" aria-label="音量"></label>
-    <div class="views" role="group" aria-label="鏡頭"><button data-view="room" aria-pressed="true">全景</button><button data-view="deck" aria-pressed="false">唱機</button><button data-view="shelf" aria-pressed="false">唱片架</button></div>
   </div>
 </footer>
 <div id="toast" role="alert" hidden></div>
