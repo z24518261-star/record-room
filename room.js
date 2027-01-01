@@ -411,8 +411,8 @@ void main(){vec2 p=w.xz*.95+vec2(fbm(w.xz*2.1),fbm(w.zx*2.3+5.))*1.5;vec2 i=floo
         .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nfloat bo=clamp(dot(bk,vec3(.3,.5,.2))*9.,0.,1.);reflectedLight.indirectDiffuse=bk*material.diffuseContribution;reflectedLight.indirectSpecular*=mix(.25,1.,bo);reflectedLight.directSpecular*=bo;'); };
     n.customProgramCacheKey = () => 'bake' + old.toString().length; return n; }; })();
   async function loadBake() {
-    const A = globalThis.__ASSETS || {}, url = (f) => A[f] || new URL('assets/' + f, document.baseURI).href, size = small ? '-s' : '';
-    const [buf, meta, ...T] = await Promise.all([fetch(url('lm.bin')).then((r) => { if (!r.ok) throw Error('lm.bin'); return r.arrayBuffer(); }), fetch(url('lm.json')).then((r) => r.json()), ...['lamp', 'fire', 'sky'].map((n) => new THREE.TextureLoader().loadAsync(url(`lm_${n}${size}.webp`)))]);
+    const A = globalThis.__ASSETS || {}, url = (f) => A[f] || new URL('assets/' + f, document.baseURI).href, size = small ? '-s' : '', get = async (f) => { const u = url(f); if (u.startsWith('data:')) return Uint8Array.from(atob(u.split(',')[1]), (c) => c.charCodeAt(0)).buffer; const r = await fetch(u); if (!r.ok) throw Error(f); return r.arrayBuffer(); };
+    const [buf, meta, ...T] = await Promise.all([get('lm.bin'), get('lm.json').then((b) => JSON.parse(new TextDecoder().decode(b))), ...['lamp', 'fire', 'sky'].map((n) => new THREE.TextureLoader().loadAsync(url(`lm_${n}${size}.webp`)))]);
     for (const t of T) { t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; renderer.initTexture(t); }
     const by = new Map(); scene.traverse((o) => { if (o.isMesh && o.userData.k >= 0) by.set(o.userData.k, o); });
     const n = new DataView(buf).getUint32(0, true), H_ = new Uint32Array(buf.slice(4, 4 + n * 12)); let off = 4 + n * 12;
