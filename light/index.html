@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>燈譜</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+<main>
+  <header><h1>燈譜</h1><p id="say" role="status">十二盞燈，跟著音樂自己寫一份燈光腳本。</p></header>
+  <section id="score" aria-label="這首歌的燈譜">
+    <pre id="code"></pre>
+    <form id="edit" hidden><textarea id="src" spellcheck="false" aria-label="修改燈譜"></textarea><p id="err" role="alert"></p><div><button class="solid">套用</button><button type="button" id="cancel">取消</button></div></form>
+  </section>
+  <div id="bar">
+    <div id="start"><button id="mic" class="solid">聽現場的音樂</button><button id="open">放自己的歌</button><button id="demo">試聽示範曲</button><input id="file" type="file" accept="audio/*,.flac,.m4a" hidden></div>
+    <div id="trans" hidden><button id="play" aria-label="暫停"><svg viewBox="0 0 24 24"><path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></svg></button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="歌曲進度"></div>
+    <button id="stop" hidden>停止</button>
+    <div id="more"><button id="b-look" aria-expanded="false" aria-controls="look">畫面</button><button id="b-code" aria-pressed="true">燈譜</button><button id="b-tv" aria-expanded="false" aria-controls="tv">送到電視</button></div>
+  </div>
+  <section id="look" class="sheet" hidden aria-label="畫面">
+    <div id="scenes" role="group" aria-label="燈光樣式"><button data-scene="">自動</button></div>
+    <label>亮度<input id="bright" type="range" min="30" max="170" value="100"></label>
+    <label>對拍<input id="off" type="range" min="-400" max="400" step="10" value="0"><output id="off-t">0 毫秒</output></label>
+    <p>燈比聲音慢，往右拉；燈太快，往左拉。</p>
+    <label class="chk"><input id="safe" type="checkbox" checked>避免快速閃爍（每秒最多三次）</label>
+    <div><button id="again">換一份燈譜</button><button id="write">自己改燈譜</button><button id="save">下載燈譜</button><button id="tap">用手打拍子</button></div>
+  </section>
+  <section id="tv" class="sheet" hidden aria-label="送到電視">
+    <h2>電腦用 HDMI 接電視</h2><p>按下面的按鈕，把跳出來的視窗拖到電視上，再按兩下變成全螢幕。這台電腦繼續當控制台。</p><button id="tvwin" class="solid">開電視視窗</button>
+    <h2>用 Chromecast 或智慧電視投放</h2><p>先按全螢幕，再從 Chrome 選單選「投放」。投放會慢一點，用「畫面」裡的對拍調整。</p><button id="full">這個畫面全螢幕</button>
+  </section>
+</main>
+<script type="module" src="main.js"></script>
+</body>
+</html>

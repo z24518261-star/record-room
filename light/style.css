@@ -1,0 +1,22 @@
+:root{--ink:#f2f1ee;--dim:#a9a8a4;--a:#ff9a4a;--sans:"Noto Sans TC","Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",sans-serif;--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,"Noto Sans Mono CJK TC",monospace}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:#000;color:var(--ink);font:15px/1.6 var(--sans)}
+#stage{position:fixed;inset:0;width:100%;height:100%}
+main{position:fixed;inset:0;transition:opacity .7s;background:linear-gradient(90deg,rgba(0,0,0,.66),transparent 420px),linear-gradient(transparent 76%,rgba(0,0,0,.7))}
+body.idle main{opacity:0;pointer-events:none}body.idle{cursor:none}body.tv main{display:none}body.nocode main{background:linear-gradient(rgba(0,0,0,.5),transparent 130px),linear-gradient(transparent 76%,rgba(0,0,0,.7))}
+button,input,textarea{font:inherit;color:inherit}button{background:rgba(20,20,22,.72);border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:9px 15px;min-height:44px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:rgba(255,255,255,.5)}.solid{background:var(--ink);color:#111;border-color:var(--ink);font-weight:600}.solid:hover{background:#fff}
+[aria-pressed=true]:not(.solid),[aria-expanded=true]{border-color:var(--ink)}:focus-visible{outline:2px solid #fff;outline-offset:3px}
+header{position:absolute;left:28px;top:22px;right:28px;max-width:360px}h1{font-size:30px;line-height:1.2;font-weight:700}#say{color:var(--dim);margin-top:4px;text-wrap:pretty}
+#score{position:absolute;left:28px;top:134px;bottom:104px;width:350px;overflow:hidden}.nocode #score{display:none}
+#code{font:13px/1.72 var(--mono);height:100%;overflow:auto;scrollbar-width:none;color:#8f8e8b}#code span{display:block;padding-left:10px;border-left:3px solid transparent;white-space:pre-wrap}
+#code .sec{color:var(--dim)}#code .now{color:var(--ink)}#code .on{color:#fff;border-color:var(--a)}
+#edit{height:100%;display:flex;flex-direction:column;gap:8px}#edit textarea{flex:1;min-height:0;background:rgba(0,0,0,.72);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:10px;font:13px/1.6 var(--mono);resize:none}#edit div{display:flex;gap:8px}#err{color:#ffb19c}#err:empty{display:none}
+#bar{position:absolute;left:28px;right:28px;bottom:calc(24px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;flex-wrap:wrap}#bar>div{display:flex;gap:10px;align-items:center}#more{margin-left:auto}
+#trans{flex:1 1 200px;max-width:520px}#play{width:44px;padding:9px;border-radius:50%}svg{width:100%;height:100%;fill:currentColor;display:block}
+input[type=range]{accent-color:var(--ink);width:100%;height:28px;min-width:0}
+.sheet{position:absolute;right:28px;bottom:calc(84px + env(safe-area-inset-bottom));width:min(400px,calc(100vw - 32px));max-height:calc(100vh - 110px);overflow:auto;background:rgba(14,14,16,.94);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:18px;display:grid;gap:12px}
+.sheet>div{display:flex;flex-wrap:wrap;gap:8px}.sheet label{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}.sheet .chk{grid-template-columns:auto 1fr}.chk input{width:20px;height:20px;accent-color:var(--ink)}.sheet p{color:var(--dim);font-size:14px}.sheet h2{font-size:16px}.sheet h2:not(:first-child){margin-top:8px}.sheet>button{justify-self:start}
+output{font-variant-numeric:tabular-nums;min-width:5.5em;text-align:right;color:var(--dim)}
+#drop{display:none}body.drag::after{content:"放開就播";position:fixed;inset:16px;border:2px dashed #fff;border-radius:16px;display:grid;place-items:center;font-size:28px;background:rgba(0,0,0,.6)}
+@media(max-width:760px){header{left:16px;top:14px;right:16px}h1{font-size:24px}#score{left:16px;right:16px;width:auto;top:108px;bottom:190px}#code{font-size:12px}#bar{left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom))}#bar button{padding:9px 11px}#more{margin-left:0;width:100%}#more button{flex:1}#start{flex-wrap:wrap}.sheet{right:16px;bottom:calc(130px + env(safe-area-inset-bottom))}main{background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,.25) 50%,rgba(0,0,0,.72))}}
