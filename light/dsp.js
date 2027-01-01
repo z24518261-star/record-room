@@ -211,13 +211,18 @@ export class Live {
       if (!this.locked || (this.votes.length === 3 && this.votes.every((v) => Math.abs(v / t.bpm - 1) < .04))) { const b = this.locked ? Math.round(this.pos(last)) : 0; this.bpm = t.bpm; this.t0 = last; this.beat0 = b; this.locked = true; this.votes = []; }
     } else {
       this.votes = []; const p = this.pos(last), cur = this.pos(now); let err = p - Math.round(p);
-      let jump = 0; if (Math.abs(err) > .25) { if (++this.odd < (this.heard < this.fps * 15 ? 2 : 4)) err = 0; else { jump = 1; this.odd = 0; this.dv = []; } } else this.odd = 0; // 差半拍要連續聽到幾次才相信
+      let jump = 0; if (Math.abs(err) > .25) { const k = this.kicks(now); if (k < 2 && ++this.odd < 4) err = 0; else { jump = 1; this.odd = 0; this.dv = []; } } else this.odd = 0; // 差半拍要連續聽到幾次才相信
       this.bpm += (t.bpm - this.bpm) * .25; this.t0 = now; this.beat0 = cur - err * (jump ? 1 : .45);
     }
     const mt = meter(this.list, bt); this.mt.meter = (this.m3 = Math.max(0, Math.min(6, (this.m3 || 0) + (mt.meter === 3 ? 1 : -1)))) > 4 ? 3 : 4;
     if (mt.meter === this.mt.meter) { const d = ((Math.round(this.pos(back(bt[mt.down]))) % mt.meter) + mt.meter) % mt.meter; (this.dv ||= []).push(d); this.dv = this.dv.slice(-9); const c = [0, 0, 0, 0]; this.dv.forEach((x) => c[x]++); this.down = c.indexOf(Math.max(...c)); }
     const r = this.avg / (this.slow || 1); this.section = r > 1.12 ? 'peak' : r < .78 ? 'calm' : this.section === 'calm' && r < .9 ? 'calm' : this.section === 'peak' && r > 1.03 ? 'peak' : 'lift';
     this.profile = profile(this.list, env, t, this.mt);
+  }
+  // 大鼓落在兩拍中間的比落在拍上的明顯多，代表現在跟反了
+  kicks(now) {
+    let on = 0, off = 0; for (let i = 0; i < this.list.length; i++) { const p = this.pos(now - (this.list.length - 1 - i) / this.fps), d = Math.abs(p - Math.round(p)), k = this.list[i].kick ** 2; if (d < .12) on += k; else if (d > .38) off += k; }
+    return off / (on + 1e-12);
   }
   pos(t) { return this.beat0 + (t - this.t0) * this.bpm / 60; }
 }
