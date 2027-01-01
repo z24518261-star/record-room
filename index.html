@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>雨夜唱片房</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="room" aria-hidden="true"></canvas>
+<header>
+  <h1>雨夜唱片房</h1>
+  <div class="tabs" role="group" aria-label="架上放什麼">
+    <button data-kind="album" aria-pressed="true">專輯</button><button data-kind="playlist" aria-pressed="false">歌單</button><button data-kind="liked" aria-pressed="false">喜歡的歌</button>
+  </div>
+  <div class="right"><button id="find">搜尋</button><button id="account">連接 Spotify</button></div>
+</header>
+<div id="tip" hidden></div>
+<nav id="pager" aria-label="換一批唱片" hidden><button id="pg-prev">上一批</button><span id="pg-txt"></span><button id="pg-next">下一批</button></nav>
+<div id="shelfmsg" role="status" hidden></div>
+<aside id="panel" hidden aria-label="唱片內容"></aside>
+<footer>
+  <div class="now"><img id="np-art" alt="" hidden><div><a id="np-title" target="_blank" rel="noopener">還沒放唱片</a><span id="np-by">從架上選一張</span></div></div>
+  <div class="mid">
+    <div class="keys">
+      <button id="prev" aria-label="上一首"><svg viewBox="0 0 24 24"><path d="M6 5h2.4v14H6zM19 5v14L9.6 12z"/></svg></button>
+      <button id="play" aria-label="播放"><svg viewBox="0 0 24 24"><path id="play-d" d="M8 5l11 7-11 7z"/></svg></button>
+      <button id="next" aria-label="下一首"><svg viewBox="0 0 24 24"><path d="M15.6 5H18v14h-2.4zM5 5l9.4 7L5 19z"/></svg></button>
+    </div>
+    <div class="seek"><span id="t0">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="歌曲進度"><span id="t1">0:00</span></div>
+  </div>
+  <div class="end">
+    <label class="vol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.6L12 5.5v13l-4.400-4H4zM15 9a4.200 4.200 0 010 6l1.300 1.300a6 6 0 000-8.600z"/></svg><input id="vol" type="range" min="0" max="100" value="70" aria-label="音量"></label>
+    <div class="views" role="group" aria-label="鏡頭"><button data-view="room" aria-pressed="true">全景</button><button data-view="deck" aria-pressed="false">唱機</button><button data-view="shelf" aria-pressed="false">唱片架</button></div>
+  </div>
+</footer>
+<div id="toast" role="alert" hidden></div>
+<dialog id="setup" aria-labelledby="setup-h"></dialog>
+<script type="module" src="main.js"></script>
+</body>
+</html>
